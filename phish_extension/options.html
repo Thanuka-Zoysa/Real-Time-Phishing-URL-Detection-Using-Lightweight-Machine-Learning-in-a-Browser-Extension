@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PhishGuard • Settings</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        --bg:#0f172a; --panel:#111827; --muted:#9ca3af; --text:#e5e7eb;
+        --accent:#22c55e; --danger:#ef4444; --border:#1f2937;
+        --chip:#0b1220; --chip-border:#263245; --chip-active:#14532d; --chip-active-border:#166534;
+      }
+      html, body { height:100%; }
+      body {
+        margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        background:var(--bg); color:var(--text); display:flex; align-items:center; justify-content:center;
+      }
+      .card {
+        width:min(720px, calc(100% - 32px));
+        background:var(--panel); border:1px solid var(--border);
+        border-radius:14px; padding:18px 18px 14px; box-shadow:0 10px 30px rgba(0,0,0,.35);
+      }
+      h1 { margin:0 0 12px; font-size:18px; letter-spacing:.2px; }
+      p.desc { margin:0 0 16px; color:var(--muted); font-size:13px }
+
+      /* ----- Layout: force consistent top alignment ----- */
+      .row {
+        display:grid;
+        grid-template-columns: 180px 1fr; /* wider label column for long labels */
+        gap:12px;
+        align-items:start;                /* <— key: top-align both columns */
+        margin:10px 0;
+      }
+      .row > label {
+        color:var(--muted); font-size:13px; line-height:1.3;
+        align-self:start;                 /* <— ensure label itself is top-aligned */
+        padding-top:6px;                  /* <— small nudge to align with inputs */
+      }
+
+      .field { display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap; } /* top-start */
+      .inline { display:flex; gap:12px; align-items:flex-start; }
+
+      input[type="text"], input[type="url"], input[type="number"], input[type="password"], input[type="date"] {
+        width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border);
+        background:#0b1220; color:var(--text); outline:none;
+      }
+      input:focus { border-color:#334155; }
+
+      .checkbox { display:flex; align-items:flex-start; gap:8px; }
+      .checkbox .hint { margin-top:2px; }  /* align hint with checkbox */
+
+      .hint { font-size:12px; color:var(--muted); margin-top:6px; }
+      .actions { display:flex; gap:8px; justify-content:flex-end; margin-top:14px; }
+      button {
+        border:1px solid var(--border); background:#0b1220; color:var(--text);
+        border-radius:10px; padding:10px 14px; cursor:pointer;
+      }
+      button.primary { background: #14532d; border-color:#166534; }
+      button.primary:hover { background:#166534; }
+      button.ghost { background:transparent; }
+      .status { font-size:12px; margin-left:auto; }
+      .ok { color: var(--accent); }
+      .err { color: var(--danger); }
+      .row .inline > button { white-space:nowrap; }
+
+      /* --- Safe/Block List chips --- */
+      .chips { list-style:none; padding:0; margin:8px 0 0; display:flex; flex-wrap:wrap; gap:6px; }
+      .chips .chip {
+        display:inline-flex; align-items:center; gap:6px;
+        background:#0b1220; color:var(--text); border:1px solid var(--border);
+        padding:6px 10px; border-radius:999px; font-size:12px;
+      }
+      .chip .chip-x {
+        border:0; background:transparent; color:var(--muted); cursor:pointer; font-size:14px;
+      }
+      .chip .chip-x:hover { color:#e5e7eb; }
+
+      /* --- Analysis Mode: radio chips --- */
+      .mode-wrap { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-start; width:100%; }
+      .mode-chip {
+        position:relative;
+        display:inline-flex; align-items:center; gap:8px;
+        padding:8px 12px; border-radius:999px;
+        background:var(--chip); border:1px solid var(--chip-border);
+        color:var(--text); font-size:13px; cursor:pointer; user-select:none;
+        transition:border-color .15s ease, background .15s ease, box-shadow .15s ease;
+      }
+      .mode-chip input[type="radio"] {
+        appearance:none; -webkit-appearance:none; -moz-appearance:none;
+        width:14px; height:14px; border-radius:999px;
+        border:1px solid var(--chip-border); background:transparent; outline:none;
+        display:inline-block; position:relative;
+      }
+      .mode-chip input[type="radio"]:focus-visible { box-shadow:0 0 0 3px rgba(34,197,94,.25); }
+      .mode-chip input[type="radio"]::after { content:""; position:absolute; inset:3px; border-radius:999px; background:transparent; }
+      .mode-chip input[type="radio"]:checked { border-color:var(--chip-active-border); background:var(--chip-active); }
+      .mode-chip input[type="radio"]:checked::after { background:#22c55e; }
+      .mode-chip:hover { border-color:#334155; }
+      .mode-chip.active { background:var(--chip-active); border-color:var(--chip-active-border); }
+      .mode-hint { width:100%; font-size:12px; color:var(--muted); margin-top:4px; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>PhishGuard Settings</h1>
+      <p class="desc">Configure how the extension connects to your detection API.</p>
+
+      <form id="form" autocomplete="off">
+        <div class="row">
+          <label for="apiUrl">API URL</label>
+          <div>
+            <div class="field">
+              <input id="apiUrl" name="apiUrl" type="url" placeholder="http://localhost:8000" required />
+              <button type="button" id="test" title="Test connection">Test</button>
+            </div>
+            <div class="hint">Must point to your Flask server (e.g., <code>http://localhost:8000</code>).</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <label for="apiKey">API Key</label>
+          <div>
+            <div class="field">
+              <input id="apiKey" name="apiKey" type="password" placeholder="(optional)" />
+              <button type="button" id="toggleKey" class="ghost" title="Show/Hide">👁️</button>
+            </div>
+            <div class="hint">If your API requires <code>x-api-key</code>, set it here.</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <label for="autoScan">Auto Scan</label>
+          <div class="checkbox">
+            <input id="autoScan" name="autoScan" type="checkbox" />
+            <span class="hint">Automatically scan pages when they finish loading.</span>
+          </div>
+        </div>
+
+        <div class="row">
+          <label for="topN">Explanation Top-N</label>
+          <div class="field">
+            <input id="topN" name="topN" type="number" min="1" max="10" step="1" />
+          </div>
+        </div>
+
+        <!-- ==== Analysis Mode (Decorated) ==== -->
+        <div class="row">
+          <label>Analysis Mode</label>
+          <div class="mode-wrap" role="radiogroup" aria-label="Analysis Mode">
+            <label class="mode-chip" id="chipUrl">
+              <input type="radio" name="analysisMode" id="amUrl" value="url" />
+              <span>URL only</span>
+            </label>
+            <label class="mode-chip" id="chipContent">
+              <input type="radio" name="analysisMode" id="amContent" value="content" />
+              <span>Content only</span>
+            </label>
+            <label class="mode-chip" id="chipBoth">
+              <input type="radio" name="analysisMode" id="amBoth" value="both" />
+              <span>Both (blend)</span>
+            </label>
+            <div class="mode-hint">Choose how the detector computes the final score. “Both” blends model (URL) and content analysis.</div>
+          </div>
+        </div>
+        <!-- =================================== -->
+
+        <!-- ==== Safe List Manager ==== -->
+        <div class="row">
+          <label for="safeInput">Safe List</label>
+          <div>
+            <div class="field">
+              <input id="safeInput" type="text" placeholder="example.com or https://example.com" />
+              <button type="button" id="addSafe" title="Add domain to Safe List">Add</button>
+            </div>
+            <ul id="safeList" class="chips"></ul>
+            <div class="hint">Sites here won’t trigger warnings. Add root domains (e.g., <code>example.com</code>).</div>
+          </div>
+        </div>
+        <!-- ========================= -->
+
+        <!-- ==== Block List Manager ==== -->
+        <div class="row">
+          <label for="blockInput">Block List</label>
+          <div>
+            <div class="field">
+              <input id="blockInput" type="text" placeholder="example.com or https://example.com" />
+              <button type="button" id="addBlock" title="Add domain to Block List">Add</button>
+            </div>
+            <ul id="blockList" class="chips"></ul>
+            <div class="hint">Pages on these domains will be blocked with a full-page overlay. Add root domains (e.g., <code>example.com</code>).</div>
+          </div>
+        </div>
+        <!-- =========================== -->
+
+        <!-- ==== Admin-only: Export Feedback ==== -->
+        <div class="row" id="exportRow" style="display:none">
+          <label>Export Feedback</label>
+          <div>
+            <div class="field inline">
+              <input id="fbFrom" type="date" />
+              <input id="fbTo" type="date" />
+              <input id="fbLimit" type="number" min="0" placeholder="limit (optional)" />
+              <button type="button" id="fbExport" class="primary">Export CSV</button>
+            </div>
+            <div class="hint">Admins only. Downloads CSV from <code>/feedback/export.csv</code>. Leave fields blank to export all.</div>
+          </div>
+        </div>
+        <!-- ===================================== -->
+
+        <div class="actions">
+          <span id="status" class="status"></span>
+          <button type="button" id="reset">Reset</button>
+          <button type="submit" class="primary" id="save">Save</button>
+        </div>
+      </form>
+    </main>
+
+    <!-- MV3 CSP-compliant: only external scripts -->
+    <script src="options.js"></script>
+  </body>
+</html>

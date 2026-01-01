@@ -1,0 +1,146 @@
+/* =========================
+   PhishGuard Popup Styles
+   ========================= */
+
+/* --- Color tokens --- */
+:root{
+  --bg:#0f172a; --panel:#111827; --muted:#9ca3af; --text:#e5e7eb; --border:#1f2937;
+  --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; --pill:#0b1220;
+}
+
+/* --- Base layout --- */
+html,body{margin:0;padding:0}
+body{
+  width:360px; min-width:320px;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  background:var(--bg); color:var(--text);
+}
+
+/* --- Card container --- */
+.card{
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:14px; padding:12px; box-shadow:0 10px 30px rgba(0,0,0,.35);
+}
+
+/* --- Header --- */
+.hdr{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px}
+.title{font-size:16px; margin:0}
+.iconbtn{border:1px solid var(--border); background:#0b1220; color:var(--text);
+  border-radius:8px; padding:6px 8px; cursor:pointer}
+
+/* --- Current URL display --- */
+.url{
+  font-size:12px; color:var(--muted); word-break:break-all;
+  border:1px dashed var(--border); border-radius:8px; padding:6px 8px; margin-bottom:8px;
+}
+
+/* --- Buttons --- */
+.btns{display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap}
+.btn{
+  border:1px solid var(--border); background:#0b1220; color:var(--text);
+  border-radius:10px; padding:8px 12px; cursor:pointer; flex:1; text-align:center
+}
+.btn[disabled]{opacity:.6; cursor:default}
+.primary{background:#14532d; border-color:#166534}
+.primary:hover{background:#166534}
+.ghost{background:transparent}
+.ghost:hover{background:rgba(255,255,255,0.04)}
+.danger { background:#3f1d1d; border-color:#7b1113; }
+.danger:hover { background:#7b1113; }
+
+/* --- Summary grid --- */
+.summary{
+  display:grid; grid-template-columns:auto 1fr 1fr 1fr; gap:8px; align-items:center;
+  border:1px solid var(--border); border-radius:10px; padding:8px; margin-bottom:8px;
+}
+.pill{
+  padding:4px 10px; border-radius:999px; background:var(--pill); font-size:12px;
+  border:1px solid var(--border); text-transform:uppercase; letter-spacing:.2px
+}
+.pill.ok{color:var(--ok); border-color:#14532d}
+.pill.bad{color:var(--err); border-color:#3f1d1d}
+.kv span{display:block; font-size:11px; color:var(--muted)}
+.kv strong{font-size:13px}
+
+/* --- Panels (shared look for sections) --- */
+.panel{
+  border:1px solid var(--border); border-radius:10px; padding:8px; margin-bottom:8px;
+}
+.panel-title{
+  font-size:12px; color:var(--muted); margin-bottom:6px
+}
+.hint{font-size:11px; color:var(--muted); margin-top:6px}
+
+/* --- Reasons list with severity accents --- */
+.reasons-list{list-style:none; padding:0; margin:0}
+.reasons-list li{font-size:12px; padding:3px 0}
+.reasons-list li.high,
+.reasons-list li.medium,
+.reasons-list li.low {
+  padding-left: 8px;
+  border-left: 3px solid transparent;
+  margin-left: 2px;
+}
+.reasons-list li.high { color: var(--err);  border-left-color: var(--err); }
+.reasons-list li.medium { color: var(--warn); border-left-color: var(--warn); }
+.reasons-list li.low { color: var(--muted); border-left-color: var(--muted); }
+
+/* --- Site controls layout --- */
+.controls{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:8px;
+}
+@media (min-width: 360px){
+  .controls{ grid-template-columns: 1fr 1fr 1fr; }
+}
+
+/* --- Raw JSON panel --- */
+.raw{
+  background:#0b1220; color:#e5e7eb; border:1px solid var(--border);
+  border-radius:10px; padding:8px; white-space:pre-wrap; max-height:220px; overflow:auto
+}
+
+/* --- Status line --- */
+.status{font-size:12px; color:var(--muted); min-height:16px}
+.status.ok{color:var(--ok)}
+.status.warn{color:var(--warn)}
+.status.err{color:var(--err)}
+
+/* =========================
+   SHAP explanation bars
+   ========================= */
+.shaprow{
+  display:grid;
+  grid-template-columns: 1fr 120px;
+  align-items:center;
+  gap:8px;
+  margin:4px 0;
+}
+.shapname{font-size:12px}
+.shapname em{
+  font-style:normal;
+  color:var(--muted);
+  margin-left:6px;
+  font-size:11px;
+}
+.bar{
+  height:6px;
+  border:1px solid var(--border);
+  border-radius:4px;
+  background:#0b1220;
+  overflow:hidden;
+}
+.bar i{
+  display:block;
+  height:100%;
+}
+.shaprow.up .bar i{ background: var(--err); }  /* pushes phishing ↑ → red */
+.shaprow.down .bar i{ background: var(--ok); } /* pushes safe ↓ → green */
+
+/* Optional divider used when showing bullets under SHAP */
+.reasons-list hr{
+  border:0;
+  border-top:1px solid var(--border);
+  margin:6px 0;
+}

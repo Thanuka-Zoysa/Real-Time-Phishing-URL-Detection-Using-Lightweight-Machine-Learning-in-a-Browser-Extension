@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PhishGuard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="card" role="main">
+      <header class="hdr">
+        <h1 class="title">PhishGuard</h1>
+        <button id="openOptions" class="iconbtn" title="Settings" aria-label="Settings">⚙️</button>
+      </header>
+
+      <div class="url" id="url" title=""></div>
+
+      <div class="btns">
+        <button id="scan" class="btn primary">Scan</button>
+        <button id="explain" class="btn">Explain</button>
+        <button id="toggleRaw" class="btn ghost" aria-expanded="false">Raw</button>
+      </div>
+
+      <section id="summary" class="summary" aria-live="polite" aria-busy="false" hidden>
+        <div class="pill" id="labelPill" title="Predicted label">—</div>
+        <div class="kv"><span>Score</span><strong id="scoreVal">—</strong></div>
+        <div class="kv"><span>Threshold</span><strong id="thrVal">—</strong></div>
+        <div class="kv"><span>Latency</span><strong id="latVal">—</strong></div>
+      </section>
+
+      <section id="reasons" class="panel" hidden>
+        <div class="panel-title">Why flagged?</div>
+        <ul id="reasonsList" class="reasons-list"></ul>
+      </section>
+
+      <!-- Site controls (separate from feedback) -->
+      <section id="siteControls" class="panel" aria-label="Site controls">
+        <div class="panel-title">Site controls</div>
+        <div class="controls">
+          <button id="addToSafe"   class="btn ghost"  title="Don’t warn on this domain next time">Add to Safe List</button>
+          <button id="blockSite"   class="btn danger" title="Show full-page block overlay on this domain">Block this site</button>
+          <button id="unblockSite" class="btn"       title="Allow this domain again">Unblock</button>
+        </div>
+        <p class="hint">
+          Use these controls to whitelist or block the current domain. You can manage lists in Options.
+        </p>
+      </section>
+
+      <!-- Feedback ONLY (kept lean) -->
+      <section id="feedbackBox" class="panel" hidden>
+        <div class="panel-title">Was this correct?</div>
+        <div class="btns">
+          <button id="fbSafe"  class="btn">Looks Safe</button>
+          <button id="fbPhish" class="btn danger">Looks Phishing</button>
+        </div>
+        <textarea id="fbNote" class="raw" rows="3" placeholder="(optional) tell us why…"></textarea>
+      </section>
+
+      <pre id="raw" class="raw" hidden></pre>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
